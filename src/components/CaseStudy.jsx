@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import Reveal from './Reveal.jsx'
 import ArchitectureDiagram from './ArchitectureDiagram.jsx'
 import EvidenceGallery from './EvidenceGallery.jsx'
+import FinancialModel from './FinancialModel.jsx'
 import { PROFILE } from '../data/content.js'
 
 const ExternalIcon = () => (
@@ -59,10 +60,13 @@ export default function CaseStudy({ project, section }) {
   const architectureTitle = project.diagram?.heading || 'Architecture'
   const isAcademic = Boolean(project.type)
   const sections = [
-    { id: 'overview', label: 'Overview', title: 'Overview', content: <p className="case-lede">{project.overview}</p> },
-    { id: 'goal', label: 'Project brief', title: isAcademic ? 'Objectives' : 'Problem / Goal', content: <p>{project.goal}</p> },
+    { id: 'overview', label: 'Overview', title: project.overviewHeading || 'Overview', content: <p className="case-lede">{project.overview}</p> },
     {
-      id: 'technologies', label: 'Stack', title: 'Technologies Used',
+      id: 'goal', label: 'Project brief', title: project.goalHeading || (isAcademic ? 'Objectives' : 'Problem / Goal'),
+      content: Array.isArray(project.goal) ? <TechnicalList items={project.goal} /> : <p>{project.goal}</p>,
+    },
+    {
+      id: 'technologies', label: 'Stack', title: project.technologyHeading || 'Technologies Used',
       content: (
         <div className="case-tech-grid">
           {project.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}
@@ -73,8 +77,9 @@ export default function CaseStudy({ project, section }) {
       id: 'architecture', label: 'System map', title: architectureTitle,
       content: <ArchitectureDiagram diagram={project.diagram === 'homelab' ? undefined : project.diagram} />,
     },
-    ...(project.detailSections || []).filter(({ items }) => items.length > 0).map(({ items, ...section }) => ({
-      ...section, content: <TechnicalList items={items} />,
+    ...(project.detailSections || []).filter(({ items }) => items.length > 0).map(({ items, model, ...section }) => ({
+      ...section,
+      content: model ? <><FinancialModel model={model} /><TechnicalList items={items} /></> : <TechnicalList items={items} />,
     })),
     ...[
       ['implementation', 'Build log', 'Implementation', project.implementation],
@@ -87,7 +92,7 @@ export default function CaseStudy({ project, section }) {
       id, label, title, content: <TechnicalList items={items} />,
     })),
     evidenceItems.length > 0 && {
-      id: 'evidence', label: 'Attachments', title: 'Technical Evidence',
+      id: 'evidence', label: 'Attachments', title: project.evidenceHeading || 'Technical Evidence',
       content: <EvidenceGallery items={evidenceItems} projectTitle={project.title} />,
     },
     project.excerpts?.length > 0 && {
@@ -114,6 +119,19 @@ export default function CaseStudy({ project, section }) {
             </div>
           ))}
         </div>
+      ),
+    },
+    project.references?.length > 0 && {
+      id: 'references', label: 'Source material', title: 'Selected Research References',
+      content: (
+        <ul className="case-references">
+          {project.references.map(({ href, label, publisher }) => (
+            <li key={href}>
+              <a className="u-link" href={href}>{label}</a>
+              <span>{publisher}</span>
+            </li>
+          ))}
+        </ul>
       ),
     },
   ].filter(Boolean)
@@ -156,11 +174,15 @@ export default function CaseStudy({ project, section }) {
                 <span className="case-state mono"><i /> {project.type || 'Documented build'}</span>
                 <h1 id="case-title" tabIndex={-1}>{project.title}</h1>
                 <p>{project.overview}</p>
+                {project.scope && <p className="case-scope">{project.scope}</p>}
                 <div className="case-actions">
                   {project.diagram && (
                     <a className="btn btn-primary" href={path + '?section=architecture'} data-cursor="open">
                       View {architectureTitle.toLowerCase()} <span className="arrow" aria-hidden="true">↓</span>
                     </a>
+                  )}
+                  {project.paper && (
+                    <a className="btn btn-ghost" href={project.paper.href} download data-cursor="open">{project.paper.label}</a>
                   )}
                   {project.links?.slice(0, 2).map((link) => (
                     <a className="btn btn-ghost" href={link.href} target="_blank" rel="noreferrer" data-cursor="open" key={link.href}>

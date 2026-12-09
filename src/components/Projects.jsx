@@ -122,7 +122,7 @@ export default function Projects() {
             <span className="section-eyebrow mono">Virtual infrastructure</span>
             <h2 className="section-title">Project <em>instances</em></h2>
             <p className="section-sub">
-              University projects and a personal Proxmox lab, with technical case studies.
+              University projects, enterprise architecture research, and a personal Proxmox lab.
             </p>
           </Reveal>
 
@@ -146,7 +146,7 @@ export default function Projects() {
           )}
         </div>
 
-        <motion.div id="project-grid" layout={!reduce} className="proj-grid">
+        <motion.div id="project-grid" layout={!reduce} className={`proj-grid${filter === 'All' ? ' proj-grid-all' : ''}`}>
           <AnimatePresence mode="popLayout">
             {visible.map((p) => <Instance key={p.id} p={p} />)}
           </AnimatePresence>

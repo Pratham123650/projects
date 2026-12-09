@@ -1,6 +1,6 @@
 # Pratham Patel · IT, Networking & Systems Portfolio
 
-An IT portfolio with documented university and personal projects in systems administration, networking, cybersecurity, and virtualization. [Visit the portfolio](https://pratham-patel.com/).
+An IT portfolio with documented university and personal projects in systems administration, networking, cybersecurity, virtualization, and enterprise architecture. [Visit the portfolio](https://pratham-patel.com/).
 
 The site uses React, Vite, Framer Motion, and CSS, with Space Grotesk, Inter, and JetBrains Mono. GitHub Pages serves the static production build.
 
@@ -11,6 +11,7 @@ The site uses React, Vite, Framer Motion, and CSS, with Space Grotesk, Inter, an
 3. [Network Protocol & Packet Analysis](https://pratham-patel.com/#/projects/network-packet-analysis) · Wireshark analysis of TCP/TLS, DNS, QUIC, and SSH across a VirtualBox lab.
 4. [Secure Linux Web Server Deployment](https://pratham-patel.com/#/projects/linux-web-server) · Apache, PHP, MySQL, and phpMyAdmin setup with TLS and service verification.
 5. [Linux Administration & Bash Automation](https://pratham-patel.com/#/projects/linux-bash-automation) · Device inventory, report generation, and local log collection. The [Bash project README](public/projects/linux-bash-automation/README.md) documents the original script and lab requirements.
+6. [Axon Evidence AI — Enterprise Architecture & Strategy](https://pratham-patel.com/#/projects/axon-evidence-ai) · Independent Wayne State University proposal for digital evidence workflows, cloud architecture, security controls, Power BI reporting, and financial planning.
 
 The portfolio includes project filters, interactive architecture diagrams, zoomable evidence, a terminal, System View, a selectable server rack, and a scroll-linked hardware sequence. Motion-sensitive visitors can use a static hardware view.
 
@@ -42,7 +43,9 @@ public/
 
 ## Evidence and privacy
 
-Store an evidence image in the matching project folder and add its source, caption, description, technology, and alt text to the project’s evidence list. Crop or permanently mask account names, addresses, hardware identifiers, authentication details, session values, and private activity. Review the exported pixels and metadata before adding the image. Keep captures, original assignments, full reports, archives, and raw logs outside `public/` and Git.
+Store an evidence image in the matching project folder and add its source, caption, description, technology, and alt text to the project’s evidence list. Crop or permanently mask account names, addresses, hardware identifiers, authentication details, session values, and private activity. Review the exported pixels and metadata before adding the image. Keep captures, unapproved academic documents, archives, and raw logs outside `public/` and Git.
+
+The Axon research figures retain their source numbers and paper page references. Financial values and dashboard data are projections or simulations. The [author-approved research paper](public/projects/axon-evidence-ai/research-paper.pdf) includes the full paper and its Works Cited.
 
 ## Project search and sharing
 

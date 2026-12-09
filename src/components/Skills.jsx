@@ -57,8 +57,7 @@ export default function Skills() {
             <span className="section-eyebrow mono">Network architecture</span>
             <h2 className="section-title">Skill <em>nodes</em></h2>
             <p className="section-sub">
-              Every capability routes back to hands-on work. Hover or tap a node to
-              see where I&apos;ve actually used it.
+              Explore how each capability connects to project work, research, and professional experience.
             </p>
           </Reveal>
         </div>
@@ -131,7 +130,9 @@ export default function Skills() {
                     return (
                       <div className="nm-evidence-row" key={technology}>
                         <span className="tag nm-skill-tag">{technology}</span>
-                        <span className="mono nm-used-label">USED IN</span>
+                        <span className="mono nm-used-label">
+                          {evidence.length > 0 && evidence.every(({ type }) => type === 'Research') ? 'RESEARCH' : 'USED IN'}
+                        </span>
                         <span className="nm-evidence-links">
                           {evidence.map((item) => (
                             <a

@@ -1,5 +1,6 @@
 import { BASH_PROJECT, HARDENING_PROJECT, WEB_SERVER_PROJECT } from './academicProjects.js'
 import { NETWORK_PROJECT } from './networkProject.js'
+import { AXON_RESEARCH_PROJECT } from './axonResearchProject.js'
 
 /* ------------------------------------------------------------------ */
 /*  Centralized content — every section reads from here.               */
@@ -65,9 +66,9 @@ export const SKILL_CATEGORIES = [
     id: 'enterprise',
     label: 'Enterprise IT',
     x: 90, y: 60,
-    tech: ['Active Directory', 'Group Policy', 'Patch My PC', 'Microsoft Intune', 'SCCM'],
+    tech: ['Active Directory', 'Group Policy', 'Patch My PC', 'Microsoft Intune', 'SCCM', 'Power BI', 'Zero Trust'],
     usage:
-      'At Edward Rose & Sons, I supported endpoint configuration and device management using Active Directory, Group Policy, Patch My PC, Microsoft Intune, and SCCM.',
+      'At Edward Rose & Sons, I supported endpoint configuration and device management. I researched Power BI reporting and Zero Trust controls for an independent university architecture proposal.',
   },
   {
     id: 'scripting',
@@ -195,6 +196,7 @@ export const PROJECTS = [
   NETWORK_PROJECT,
   WEB_SERVER_PROJECT,
   BASH_PROJECT,
+  AXON_RESEARCH_PROJECT,
 ]
 
 /* ----------------------------- Experience ----------------------------- */
@@ -306,7 +308,7 @@ export function getSkillEvidence(skill) {
   const projectEvidence = PROJECTS.filter((project) =>
     project.technologies.some((technology) => normalized(technology) === key),
   ).map((project) => ({
-    type: 'Project',
+    type: project.research ? 'Research' : 'Project',
     label: project.title,
     href: `#/projects/${project.id}`,
   }))
