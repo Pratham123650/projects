@@ -114,6 +114,25 @@ export default function ArchitectureDiagram({ diagram = homeLabDiagram }) {
             </div>
           </>
         )}
+        {diagram.sequence && (
+          <div className="arch-sequence">
+            <h3>{diagram.sequence.title}</h3>
+            <ol className="arch-route">
+              {diagram.sequence.steps.map((step, index) => (
+                <li key={step.name} className="arch-route-step">
+                  <div className="arch-node">
+                    <span className="arch-node-top mono">{step.name}</span>
+                    <strong>{step.direction}</strong>
+                    <span>{step.detail}</span>
+                  </div>
+                  {index < diagram.sequence.steps.length - 1 && (
+                    <span className="arch-connector" aria-hidden="true"><i /></span>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </div>
 
       <div className="arch-inspector" aria-live="polite">

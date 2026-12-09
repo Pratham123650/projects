@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 export default function EvidenceGallery({ items, projectTitle }) {
   const [active, setActive] = useState(null)
+  const [zoomed, setZoomed] = useState(false)
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -24,7 +25,10 @@ export default function EvidenceGallery({ items, projectTitle }) {
             <button
               type="button"
               className="evidence-preview"
-              onClick={() => setActive(item)}
+              onClick={() => {
+                setZoomed(false)
+                setActive(item)
+              }}
               aria-label={'Enlarge ' + item.caption}
               data-cursor="view"
             >
@@ -58,9 +62,19 @@ export default function EvidenceGallery({ items, projectTitle }) {
           <div className="lightbox-panel">
             <div className="lightbox-bar mono">
               <span>{active.caption}</span>
-              <button type="button" onClick={() => dialogRef.current.close()} aria-label="Close evidence viewer">Close ×</button>
+              <div className="lightbox-actions">
+                <button type="button" aria-pressed={zoomed} onClick={() => setZoomed((value) => !value)}>
+                  Original size
+                </button>
+                <button type="button" onClick={() => dialogRef.current.close()} aria-label="Close evidence viewer">Close ×</button>
+              </div>
             </div>
-            <div className="lightbox-media">
+            <div
+              className={'lightbox-media' + (zoomed ? ' is-zoomed' : '')}
+              tabIndex={zoomed ? 0 : undefined}
+              role="region"
+              aria-label="Evidence image"
+            >
               <img src={active.src} alt={active.alt || active.caption} />
             </div>
             <div className="lightbox-caption">

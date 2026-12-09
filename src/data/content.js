@@ -1,4 +1,5 @@
 import { BASH_PROJECT, HARDENING_PROJECT, WEB_SERVER_PROJECT } from './academicProjects.js'
+import { NETWORK_PROJECT } from './networkProject.js'
 
 /* ------------------------------------------------------------------ */
 /*  Centralized content — every section reads from here.               */
@@ -156,10 +157,10 @@ export const PROJECTS = [
     instance: 'INSTANCE_02',
     categories: ['Virtualization'],
     featured: true,
-    status: 'Active lab',
+    status: 'Personal lab',
     title: 'Proxmox Home Lab',
     diagram: 'homelab',
-    desc: 'A Proxmox VE home lab that hosts and manages Ubuntu Linux and Windows Server virtual machines while simulating an enterprise IT environment.',
+    desc: 'A Proxmox VE lab for Ubuntu and Windows Server guests, directory services, DNS, and DHCP.',
     tags: ['Proxmox', 'Ubuntu Linux', 'Windows Server', 'Active Directory', 'DNS', 'DHCP'],
     technologies: [
       'Proxmox', 'Virtualization', 'Ubuntu Linux', 'Windows Server',
@@ -191,6 +192,7 @@ export const PROJECTS = [
     evidence: [],
     links: [{ label: 'Portfolio repository', href: 'https://github.com/Pratham123650/projects' }],
   },
+  NETWORK_PROJECT,
   WEB_SERVER_PROJECT,
   BASH_PROJECT,
 ]
@@ -287,16 +289,6 @@ export const EDUCATION = [
 ]
 
 export const CURRENTLY_BUILDING = [
-  {
-    title: 'Home virtualization lab',
-    detail: 'Managing Proxmox VE virtual machines with Ubuntu Linux, Windows Server, AD DS, DNS, DHCP, and user account policies.',
-    technologies: ['Proxmox', 'Windows Server', 'Ubuntu Linux'],
-  },
-  {
-    title: 'Coursework in progress',
-    detail: 'Computer Network and Systems, IT Software Management, and Principles of Cyber Security.',
-    technologies: ['Networking', 'IT Software Management', 'Cyber Security'],
-  },
   {
     title: 'Certification study',
     detail: 'Studying toward the Cisco Certified Network Associate (CCNA) certification.',

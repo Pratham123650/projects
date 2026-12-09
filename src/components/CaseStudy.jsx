@@ -12,7 +12,7 @@ const ExternalIcon = () => (
 
 function updateMeta(project) {
   const title = `${project.title} Case Study — ${PROFILE.name}`
-  const description = project.overview
+  const description = project.desc
   document.title = title
 
   const pairs = [
@@ -73,6 +73,9 @@ export default function CaseStudy({ project, section }) {
       id: 'architecture', label: 'System map', title: architectureTitle,
       content: <ArchitectureDiagram diagram={project.diagram === 'homelab' ? undefined : project.diagram} />,
     },
+    ...(project.detailSections || []).filter(({ items }) => items.length > 0).map(({ items, ...section }) => ({
+      ...section, content: <TechnicalList items={items} />,
+    })),
     ...[
       ['implementation', 'Build log', 'Implementation', project.implementation],
       ['security', 'Configuration scope', 'Security Considerations', project.security],
@@ -104,6 +107,9 @@ export default function CaseStudy({ project, section }) {
               <pre tabIndex={0} aria-label={excerpt.title}><code>{excerpt.code}</code></pre>
               {excerpt.download && (
                 <a className="u-link case-download" href={excerpt.download.href} download>{excerpt.download.label}</a>
+              )}
+              {project.documentation && (
+                <a className="u-link case-download" href={project.documentation.href}>{project.documentation.label}</a>
               )}
             </div>
           ))}

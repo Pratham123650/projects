@@ -2,14 +2,15 @@ import Reveal from './Reveal.jsx'
 import { CURRENTLY_BUILDING } from '../data/content.js'
 
 export default function CurrentlyBuilding() {
+  if (!CURRENTLY_BUILDING.length) return null
+
   return (
     <section className="now-section" aria-labelledby="now-title">
       <div className="container">
         <Reveal>
           <div className="now-panel">
             <div className="now-heading">
-              <span className="mono"><i /> CURRENT PROCESS</span>
-              <h2 id="now-title">Currently building / learning</h2>
+              <h2 id="now-title">Currently learning</h2>
             </div>
             <div className="now-items">
               {CURRENTLY_BUILDING.map((item) => (

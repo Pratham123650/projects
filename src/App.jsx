@@ -83,8 +83,8 @@ function PortfolioRouter() {
 
   useEffect(() => {
     if (project) return
-    const title = 'Pratham Patel — IT & Systems Portfolio'
-    const description = 'Information Technology student portfolio with documented systems administration, networking, virtualization, and infrastructure projects.'
+    const title = 'Pratham Patel — IT, Networking & Systems Portfolio'
+    const description = 'Explore Pratham Patel’s IT projects in Linux hardening, Proxmox, Wireshark packet analysis, Apache deployment, and Bash automation.'
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)

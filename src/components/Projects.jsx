@@ -79,7 +79,7 @@ const Instance = forwardRef(function Instance({ p }, ref) {
               className="u-link"
               data-cursor="open"
             >
-              {p.diagram.heading === 'Workflow' ? 'View workflow' : 'View architecture'}
+              View {p.diagram.heading?.toLowerCase() || 'architecture'}
             </a>
           )}
           {p.links?.map((l) => (

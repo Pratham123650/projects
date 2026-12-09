@@ -43,8 +43,10 @@ export default function Hardware() {
   const wrapRef = useRef(null)
   const cableRef = useRef(null)
   const cablePacketRef = useRef(null)
+  const cableLengthRef = useRef(null)
+  const currentStage = useRef(0)
   const reduce = useReducedMotion()
-  const [stage, setStage] = useState(reduce ? 6 : 0)
+  const [stage, setStage] = useState(0)
 
   const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end end'] })
 
@@ -52,18 +54,24 @@ export default function Hardware() {
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     if (reduce) return
     const s = p < 0.14 ? 0 : p < 0.3 ? 1 : p < 0.46 ? 2 : p < 0.6 ? 3 : p < 0.78 ? 4 : p < 0.88 ? 5 : 6
-    setStage(s)
+    if (currentStage.current !== s) {
+      currentStage.current = s
+      setStage(s)
+    }
 
     /* Packet rides the cable during NETWORK ACTIVATION. */
     const cable = cableRef.current
     const packet = cablePacketRef.current
     if (cable && packet) {
-      const t = Math.min(1, Math.max(0, (p - 0.47) / 0.11))
-      const len = cable.getTotalLength()
-      const pt = cable.getPointAtLength(t * len)
-      packet.setAttribute('cx', pt.x)
-      packet.setAttribute('cy', pt.y)
-      packet.style.opacity = t > 0 && t < 1 ? 1 : 0
+      const t = (p - 0.47) / 0.11
+      const visible = t > 0 && t < 1
+      if (visible) {
+        cableLengthRef.current ??= cable.getTotalLength()
+        const pt = cable.getPointAtLength(t * cableLengthRef.current)
+        packet.setAttribute('cx', pt.x)
+        packet.setAttribute('cy', pt.y)
+      }
+      packet.style.opacity = visible ? 1 : 0
     }
   })
 
@@ -217,7 +225,7 @@ function StageContent({ stage, refs, styles, layerStyles, isStatic = false }) {
       >
         <div className="hw-info-head mono">
           <span>FEATURED // {homeLab.instance}</span>
-          <span className="hw-info-status"><i /> RUNNING</span>
+          <span className="hw-info-status"><i /> LAB DIAGRAM</span>
         </div>
         <h3>{homeLab.title}</h3>
         <div className="hw-info-links">

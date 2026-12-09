@@ -75,7 +75,7 @@ export const HARDENING_PROJECT = {
 
 export const WEB_SERVER_PROJECT = {
   id: 'linux-web-server',
-  instance: 'INSTANCE_03',
+  instance: 'INSTANCE_04',
   categories: ['Systems Administration'],
   type: academicType,
   status: 'Completed',
@@ -133,7 +133,7 @@ export const WEB_SERVER_PROJECT = {
 
 export const BASH_PROJECT = {
   id: 'linux-bash-automation',
-  instance: 'INSTANCE_04',
+  instance: 'INSTANCE_05',
   categories: ['Automation', 'Scripting'],
   type: academicType,
   status: 'Completed',
@@ -165,8 +165,9 @@ export const BASH_PROJECT = {
     'The archived output includes local log copies. The portfolio includes the script and a code preview, with generated records and log files kept private.',
   ],
   lessons: [
-    'For a future revision, accept an output directory as an argument, validate filename inputs, and handle read and copy failures explicitly.',
-    'Use an allowlist for log sources when collecting diagnostics for anyone outside the lab.',
+    'Make the output directory configurable and create missing directories before collecting data.',
+    'Validate input used in filenames and handle read, write, and copy failures explicitly.',
+    'Use an allowlist for log sources and run the report generation without root. Grant additional access only for the specific diagnostic files that need it.',
   ],
   excerpts: [
     {
@@ -185,7 +186,8 @@ export const BASH_PROJECT = {
         '    count=$((count + 1))',
         'done < "$projectDirectory/data/fileDev.txt"',
       ].join('\n'),
-      download: { href: '/projects/linux-bash-automation/patelProject2.sh', label: 'Download Bash script' },
+      download: { href: '/projects/linux-bash-automation/patelProject2.sh', label: 'Download original academic script' },
     },
   ],
+  documentation: { href: '/projects/linux-bash-automation/README.md', label: 'Read the Bash project README' },
 }

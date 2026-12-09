@@ -10,7 +10,8 @@
   align-items: start;
 }
 
-#homelab { padding-block: clamp(3rem, 6vh, 5rem); }
+#homelab { padding-block: clamp(2.5rem, 5vh, 4rem); }
+#homelab .section-head { margin-bottom: clamp(1.5rem, 3vh, 2.25rem); }
 
 .rack-stage { perspective: 1400px; }
 
@@ -49,8 +50,9 @@
 
 .rack-units {
   flex: 1;
-  display: flex; flex-direction: column; gap: 7px;
-  padding: 11px;
+  min-width: 0;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 9px;
 }
 
 .rack-unit {
@@ -60,7 +62,8 @@
   background: linear-gradient(180deg, #101a2d, #0b1322);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 0.72rem 0.9rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
   opacity: 0.3;
   filter: saturate(0.4);
   transition: opacity 0.5s var(--ease), filter 0.5s, border-color 0.3s,
@@ -135,7 +138,7 @@
 .rack-idle-sub { text-transform: none; letter-spacing: 0.04em; font-size: 0.68rem; }
 
 /* Hardware deconstruction → virtualization ----------------------------------- */
-.hw-wrap { height: 315vh; padding: 0; }
+.hw-wrap { height: 275vh; padding: 0; }
 .hw-wrap.is-static { height: auto; }
 
 .hw-stage {
@@ -375,7 +378,7 @@
   .hw-wrap.is-static .hw-captions { position: relative; inset: auto; }
   .hw-wrap.is-static .hw-scene { position: relative; inset: auto; }
   .hw-wrap.is-static .hw-info { position: static; max-height: none; }
-  .hw-wrap { height: 285vh; }
+  .hw-wrap { height: 250vh; }
 }
 
 @media (max-width: 900px) {
@@ -383,6 +386,12 @@
   .rack-panel-wrap { min-height: 0; }
 }
 
+@media (max-width: 420px) {
+  .rack-unit { gap: 0.65rem; }
+  .ru-leds { gap: 2px; }
+  .ru-ports { display: none; }
+  .hw-info-head { gap: 0.5rem; flex-wrap: wrap; }
+}
 @media (prefers-reduced-motion: reduce) {
   .rack-pwr i, .rack-unit.is-on .ru-leds i, .leds-on .dev-leds i,
   .rp-status i, .hw-info-status i { animation: none; opacity: 0.8; }
