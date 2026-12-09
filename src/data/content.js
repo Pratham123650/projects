@@ -1,3 +1,5 @@
+import { BASH_PROJECT, HARDENING_PROJECT, WEB_SERVER_PROJECT } from './academicProjects.js'
+
 /* ------------------------------------------------------------------ */
 /*  Centralized content — every section reads from here.               */
 /*  All information is real. Do not add facts that are not verified.   */
@@ -148,13 +150,15 @@ export const HOMELAB_DEVICES = [
 
 /* ------------------------------ Projects ------------------------------ */
 export const PROJECTS = [
+  HARDENING_PROJECT,
   {
     id: 'homelab',
-    instance: 'INSTANCE_01',
-    category: 'Homelab',
+    instance: 'INSTANCE_02',
+    categories: ['Virtualization'],
     featured: true,
     status: 'Active lab',
-    title: 'Home Virtualization Lab (Proxmox)',
+    title: 'Proxmox Home Lab',
+    diagram: 'homelab',
     desc: 'A Proxmox VE home lab that hosts and manages Ubuntu Linux and Windows Server virtual machines while simulating an enterprise IT environment.',
     tags: ['Proxmox', 'Ubuntu Linux', 'Windows Server', 'Active Directory', 'DNS', 'DHCP'],
     technologies: [
@@ -187,6 +191,8 @@ export const PROJECTS = [
     evidence: [],
     links: [{ label: 'Portfolio repository', href: 'https://github.com/Pratham123650/projects' }],
   },
+  WEB_SERVER_PROJECT,
+  BASH_PROJECT,
 ]
 
 /* ----------------------------- Experience ----------------------------- */

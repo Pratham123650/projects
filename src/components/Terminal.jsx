@@ -21,7 +21,7 @@ function runCommand(raw, { scrollTo }) {
         '  help        show this list',
         '  about       short profile summary',
         '  skills      major skill categories',
-        '  projects    list real projects',
+        '  projects    list portfolio projects',
         '  experience  professional experience',
         '  homelab     jump to the server rack',
         '  contact     contact options',
@@ -38,7 +38,7 @@ function runCommand(raw, { scrollTo }) {
       return SKILL_CATEGORIES.map((c) => `  ${c.label.padEnd(14)} ${c.tech.join(', ')}`)
     case 'projects':
       return [
-        ...PROJECTS.map((p, i) => `  [${i + 1}] ${p.title} — ${p.tags.join(', ')}`),
+        ...PROJECTS.map((p, i) => `  [${i + 1}] ${p.title} — ${p.categories.join(' / ')}`),
         '',
         `Repos: ${PROFILE.githubLabel}`,
       ]

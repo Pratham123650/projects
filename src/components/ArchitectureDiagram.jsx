@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { HOMELAB_DEVICES } from '../data/content.js'
 
 function lookup(id) {
@@ -23,37 +23,36 @@ function DiagramNode({ node, active, onSelect }) {
   )
 }
 
-export default function ArchitectureDiagram() {
-  const nodes = useMemo(() => {
-    const proxmox = lookup('proxmox')
-    const vms = lookup('vms')
-    const windowsServer = lookup('windows-server')
-    const directoryServices = lookup('directory-services')
-    const networkServices = lookup('network-services')
-
-    return {
-      route: [
-        {
-          id: 'physical-host',
-          layer: 'HARDWARE',
-          label: 'Physical Host',
-          kind: 'Lab hardware',
-          what: 'The physical system provides the compute resources for the Proxmox VE environment.',
-          tech: ['Hardware'],
-        },
-        { ...proxmox, layer: 'HYPERVISOR' },
-        {
-          id: 'virtual-network',
-          layer: 'NETWORK',
-          label: 'Virtual Network',
-          kind: 'Guest connectivity',
-          what: 'The virtual network connects the Ubuntu Linux and Windows Server guests with the lab services they use.',
-          tech: ['Network Configuration', 'TCP/IP'],
-        },
-        { ...vms, layer: 'GUESTS' },
-      ],
-      workloads: [
-        { ...windowsServer, id: 'windows-vm', layer: 'GUEST' },
+const networkServices = lookup('network-services')
+const homeLabDiagram = {
+  title: 'Lab topology',
+  summary: 'The physical host runs Proxmox VE. The virtual network connects the Ubuntu and Windows Server guests to the lab services.',
+  initialNode: 'proxmox',
+  route: [
+    {
+      id: 'physical-host',
+      layer: 'HARDWARE',
+      label: 'Physical Host',
+      kind: 'Lab hardware',
+      what: 'The physical system provides the compute resources for the Proxmox VE environment.',
+      tech: ['Hardware'],
+    },
+    { ...lookup('proxmox'), layer: 'HYPERVISOR' },
+    {
+      id: 'virtual-network',
+      layer: 'NETWORK',
+      label: 'Virtual Network',
+      kind: 'Guest connectivity',
+      what: 'The virtual network connects the Ubuntu Linux and Windows Server guests with the lab services they use.',
+      tech: ['Network Configuration', 'TCP/IP'],
+    },
+    { ...lookup('vms'), layer: 'GUESTS' },
+  ],
+  groups: [
+    {
+      title: 'Virtual workloads',
+      nodes: [
+        { ...lookup('windows-server'), id: 'windows-vm', layer: 'GUEST' },
         {
           id: 'ubuntu-vm',
           layer: 'GUEST',
@@ -64,53 +63,57 @@ export default function ArchitectureDiagram() {
           tech: ['Ubuntu Linux', 'Linux'],
         },
       ],
-      services: [
-        { ...directoryServices, layer: 'IDENTITY' },
+    },
+    {
+      title: 'Network / identity services',
+      nodes: [
+        { ...lookup('directory-services'), layer: 'IDENTITY' },
         { ...networkServices, id: 'dns', layer: 'SERVICE', label: 'DNS', kind: 'Name resolution', tech: ['DNS', 'Windows Server'] },
         { ...networkServices, id: 'dhcp', layer: 'SERVICE', label: 'DHCP', kind: 'Network configuration', tech: ['DHCP', 'Windows Server'] },
       ],
-    }
-  }, [])
+    },
+  ],
+}
 
-  const [selected, setSelected] = useState(nodes.route[1])
+export default function ArchitectureDiagram({ diagram = homeLabDiagram }) {
+  const [selected, setSelected] = useState(() =>
+    diagram.route.find((node) => node.id === diagram.initialNode) ?? diagram.route[0],
+  )
 
   return (
     <div className="architecture-shell">
       <div className="arch-toolbar mono">
-        <span>LAB_TOPOLOGY // SANITIZED VIEW</span>
-        <span className="arch-safe"><i /> NO ADDRESSES EXPOSED</span>
+        <span>{diagram.title}</span>
       </div>
 
-      <div className="arch-canvas" aria-label="Interactive home lab network architecture">
+      <div className="arch-canvas" role="group" aria-label={diagram.title}>
+        <p className="arch-summary">{diagram.summary}</p>
         <div className="arch-route">
-          {nodes.route.map((node, index) => (
+          {diagram.route.map((node, index) => (
             <div className="arch-route-step" key={node.id}>
               <DiagramNode node={node} active={selected.id === node.id} onSelect={setSelected} />
-              {index < nodes.route.length - 1 && <span className="arch-connector" aria-hidden="true"><i /></span>}
+              {index < diagram.route.length - 1 && <span className="arch-connector" aria-hidden="true"><i /></span>}
             </div>
           ))}
         </div>
 
-        <div className="arch-downlink" aria-hidden="true"><i /></div>
-
-        <div className="arch-plane">
-          <div>
-            <span className="arch-plane-label mono">VIRTUAL WORKLOADS</span>
-            <div className="arch-node-grid">
-              {nodes.workloads.map((node) => (
-                <DiagramNode key={node.id} node={node} active={selected.id === node.id} onSelect={setSelected} />
+        {diagram.groups?.length > 0 && (
+          <>
+            <div className="arch-downlink" aria-hidden="true"><i /></div>
+            <div className="arch-plane">
+              {diagram.groups.map((group) => (
+                <div key={group.title}>
+                  <span className="arch-plane-label mono">{group.title}</span>
+                  <div className={'arch-node-grid' + (group.nodes.length === 3 ? ' arch-node-grid-services' : '')}>
+                    {group.nodes.map((node) => (
+                      <DiagramNode key={node.id} node={node} active={selected.id === node.id} onSelect={setSelected} />
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-          <div>
-            <span className="arch-plane-label mono">NETWORK / IDENTITY SERVICES</span>
-            <div className="arch-node-grid arch-node-grid-services">
-              {nodes.services.map((node) => (
-                <DiagramNode key={node.id} node={node} active={selected.id === node.id} onSelect={setSelected} />
-              ))}
-            </div>
-          </div>
-        </div>
+          </>
+        )}
       </div>
 
       <div className="arch-inspector" aria-live="polite">

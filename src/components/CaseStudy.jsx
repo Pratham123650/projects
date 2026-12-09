@@ -12,7 +12,7 @@ const ExternalIcon = () => (
 
 function updateMeta(project) {
   const title = `${project.title} Case Study — ${PROFILE.name}`
-  const description = `${project.overview} Read the implementation, architecture, challenges, and lessons learned.`
+  const description = project.overview
   document.title = title
 
   const pairs = [
@@ -30,10 +30,10 @@ function updateMeta(project) {
 
 function CaseSection({ id, label, title, children }) {
   return (
-    <section id={id} className="case-section">
+    <section id={id} className="case-section" aria-labelledby={id + '-heading'}>
       <Reveal>
         <span className="section-eyebrow mono">{label}</span>
-        <h2 className="case-section-title">{title}</h2>
+        <h2 id={id + '-heading'} className="case-section-title" tabIndex={-1}>{title}</h2>
         {children}
       </Reveal>
     </section>
@@ -55,45 +55,108 @@ function TechnicalList({ items }) {
 
 export default function CaseStudy({ project, section }) {
   const evidenceItems = (project.evidence || []).filter((item) => item.src)
+  const path = '#/projects/' + project.id
+  const architectureTitle = project.diagram?.heading || 'Architecture'
+  const isAcademic = Boolean(project.type)
+  const sections = [
+    { id: 'overview', label: 'Overview', title: 'Overview', content: <p className="case-lede">{project.overview}</p> },
+    { id: 'goal', label: 'Project brief', title: isAcademic ? 'Objectives' : 'Problem / Goal', content: <p>{project.goal}</p> },
+    {
+      id: 'technologies', label: 'Stack', title: 'Technologies Used',
+      content: (
+        <div className="case-tech-grid">
+          {project.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}
+        </div>
+      ),
+    },
+    project.diagram && {
+      id: 'architecture', label: 'System map', title: architectureTitle,
+      content: <ArchitectureDiagram diagram={project.diagram === 'homelab' ? undefined : project.diagram} />,
+    },
+    ...[
+      ['implementation', 'Build log', 'Implementation', project.implementation],
+      ['security', 'Configuration scope', 'Security Considerations', project.security],
+      ['verification', 'Lab results', 'Testing and Verification', project.verification],
+      ['challenges', 'Constraints', 'Challenges', project.challenges],
+      ['troubleshooting', 'Incident notes', 'Troubleshooting / Solutions', project.solutions],
+      ['lessons', 'Retrospective', isAcademic ? 'Future Improvements' : 'What I Learned', project.lessons],
+    ].map(([id, label, title, items]) => items?.length > 0 && ({
+      id, label, title, content: <TechnicalList items={items} />,
+    })),
+    evidenceItems.length > 0 && {
+      id: 'evidence', label: 'Attachments', title: 'Technical Evidence',
+      content: <EvidenceGallery items={evidenceItems} projectTitle={project.title} />,
+    },
+    project.excerpts?.length > 0 && {
+      id: 'source', label: 'Technical reference', title: 'Code and Configuration',
+      content: (
+        <div className="case-excerpts">
+          {project.excerpts.map((excerpt) => (
+            <div key={excerpt.title} className="card case-excerpt">
+              <div className="term-bar">
+                <span className="term-dots" aria-hidden="true"><i /><i /><i /></span>
+                <span className="mono term-title">{excerpt.language}</span>
+              </div>
+              <div className="case-excerpt-copy">
+                <h3>{excerpt.title}</h3>
+                <p>{excerpt.description}</p>
+              </div>
+              <pre tabIndex={0} aria-label={excerpt.title}><code>{excerpt.code}</code></pre>
+              {excerpt.download && (
+                <a className="u-link case-download" href={excerpt.download.href} download>{excerpt.download.label}</a>
+              )}
+            </div>
+          ))}
+        </div>
+      ),
+    },
+  ].filter(Boolean)
 
   useEffect(() => {
     updateMeta(project)
-    window.scrollTo(0, 0)
-    if (section) {
-      const scrollToSection = () => document.getElementById(section)?.scrollIntoView({ block: 'start' })
-      window.requestAnimationFrame(scrollToSection)
-      const settleTimer = window.setTimeout(scrollToSection, 350)
-      const loadTimer = window.setTimeout(scrollToSection, 1200)
-      return () => {
-        window.clearTimeout(settleTimer)
-        window.clearTimeout(loadTimer)
+  }, [project])
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const target = section && document.getElementById(section)
+      if (target) {
+        target.querySelector('h2')?.focus({ preventScroll: true })
+        target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      } else {
+        document.getElementById('case-title')?.focus({ preventScroll: true })
+        window.scrollTo({ top: 0, behavior: 'instant' })
       }
-    }
-    return undefined
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [project, section])
 
   return (
     <>
-      <a className="skip-link" href="#case-content">Skip to case study</a>
+      <a className="skip-link" href="#case-content" onClick={(event) => {
+        event.preventDefault()
+        document.getElementById('case-content')?.focus()
+      }}>Skip to case study</a>
       <header className="case-nav" aria-label="Case study navigation">
         <a className="brand" href={`#/projects/${project.id}`} data-cursor="open">PP<em>_</em></a>
         <a className="case-back mono" href="#projects" data-cursor="open">← BACK TO PROJECTS</a>
       </header>
 
-      <main id="case-content" className="case-main">
+      <main id="case-content" className="case-main" tabIndex={-1}>
         <header className="case-hero" id="top" data-module="CASE_STUDY · TECHNICAL_RECORD">
           <div className="container case-hero-inner">
-            <div className="case-breadcrumb mono">PROJECTS / {project.category.toUpperCase()} / {project.instance}</div>
+            <div className="case-breadcrumb mono">PROJECTS / {project.categories.join(' / ')} / {project.instance}</div>
             <div className="case-hero-grid">
               <div>
-                <span className="case-state mono"><i /> DOCUMENTED BUILD</span>
-                <h1>{project.title}</h1>
+                <span className="case-state mono"><i /> {project.type || 'Documented build'}</span>
+                <h1 id="case-title" tabIndex={-1}>{project.title}</h1>
                 <p>{project.overview}</p>
                 <div className="case-actions">
-                  {project.id === 'homelab' && (
-                    <a className="btn btn-primary" href={`#/projects/${project.id}?section=architecture`} data-cursor="open">View architecture <span className="arrow">↓</span></a>
+                  {project.diagram && (
+                    <a className="btn btn-primary" href={path + '?section=architecture'} data-cursor="open">
+                      View {architectureTitle.toLowerCase()} <span className="arrow" aria-hidden="true">↓</span>
+                    </a>
                   )}
-                  {project.links.slice(0, 2).map((link) => (
+                  {project.links?.slice(0, 2).map((link) => (
                     <a className="btn btn-ghost" href={link.href} target="_blank" rel="noreferrer" data-cursor="open" key={link.href}>
                       {link.label} <ExternalIcon />
                     </a>
@@ -102,7 +165,7 @@ export default function CaseStudy({ project, section }) {
               </div>
               <aside className="case-summary card" aria-label="Case study summary">
                 <div><span className="mono">INSTANCE</span><strong>{project.instance}</strong></div>
-                <div><span className="mono">CATEGORY</span><strong>{project.category}</strong></div>
+                <div><span className="mono">CATEGORY</span><strong>{project.categories.join(' / ')}</strong></div>
                 <div><span className="mono">STATUS</span><strong>{project.status || 'Documented'}</strong></div>
               </aside>
             </div>
@@ -110,61 +173,17 @@ export default function CaseStudy({ project, section }) {
         </header>
 
         <div className="container case-content-grid">
-          <aside className="case-index" aria-label="On this page">
+          <nav className="case-index" aria-label="On this page">
             <span className="mono">ON THIS PAGE</span>
-            <a href={`#/projects/${project.id}?section=overview`}>Overview</a>
-            <a href={`#/projects/${project.id}?section=goal`}>Problem / Goal</a>
-            <a href={`#/projects/${project.id}?section=technologies`}>Technologies Used</a>
-            {project.id === 'homelab' && <a href={`#/projects/${project.id}?section=architecture`}>Architecture</a>}
-            <a href={`#/projects/${project.id}?section=implementation`}>Implementation</a>
-            <a href={`#/projects/${project.id}?section=challenges`}>Challenges</a>
-            <a href={`#/projects/${project.id}?section=troubleshooting`}>Troubleshooting / Solutions</a>
-            <a href={`#/projects/${project.id}?section=lessons`}>What I Learned</a>
-            {evidenceItems.length > 0 && <a href={`#/projects/${project.id}?section=evidence`}>Screenshots / Evidence</a>}
-          </aside>
+            {sections.map(({ id, title }) => (
+              <a key={id} href={path + '?section=' + id} aria-current={section === id ? 'location' : undefined}>{title}</a>
+            ))}
+          </nav>
 
           <div className="case-document">
-            <CaseSection id="overview" label="01 // OVERVIEW" title="Overview">
-              <p className="case-lede">{project.overview}</p>
-            </CaseSection>
-
-            <CaseSection id="goal" label="02 // PROBLEM_GOAL" title="Problem / Goal">
-              <p>{project.goal}</p>
-            </CaseSection>
-
-            <CaseSection id="technologies" label="03 // STACK" title="Technologies Used">
-              <div className="case-tech-grid">
-                {project.technologies.map((technology) => <span className="tag" key={technology}>{technology}</span>)}
-              </div>
-            </CaseSection>
-
-            {project.id === 'homelab' && (
-              <CaseSection id="architecture" label="04 // TOPOLOGY" title="Architecture">
-                <ArchitectureDiagram />
-              </CaseSection>
-            )}
-
-            <CaseSection id="implementation" label="05 // BUILD_LOG" title="Implementation">
-              <TechnicalList items={project.implementation} />
-            </CaseSection>
-
-            <CaseSection id="challenges" label="06 // CONSTRAINTS" title="Challenges">
-              <TechnicalList items={project.challenges} />
-            </CaseSection>
-
-            <CaseSection id="troubleshooting" label="07 // INCIDENT_NOTES" title="Troubleshooting / Solutions">
-              <TechnicalList items={project.solutions} />
-            </CaseSection>
-
-            <CaseSection id="lessons" label="08 // RETROSPECTIVE" title="What I Learned">
-              <TechnicalList items={project.lessons} />
-            </CaseSection>
-
-            {evidenceItems.length > 0 && (
-              <CaseSection id="evidence" label="09 // ATTACHMENTS" title="Screenshots / Evidence">
-                <EvidenceGallery items={evidenceItems} projectTitle={project.title} />
-              </CaseSection>
-            )}
+            {sections.map(({ id, label, title, content }) => (
+              <CaseSection key={id} id={id} label={label} title={title}>{content}</CaseSection>
+            ))}
 
             <div className="case-end card">
               <span className="mono">END_OF_RECORD</span>

@@ -37,7 +37,7 @@ const LAYERS = [
   { id: 'svc', label: 'DIRECTORY SERVICES', chips: ['AD DS', 'USER POLICIES'] },
 ]
 
-const featured = PROJECTS.find((p) => p.featured)
+const homeLab = PROJECTS.find((project) => project.id === 'homelab')
 
 export default function Hardware() {
   const wrapRef = useRef(null)
@@ -212,23 +212,18 @@ function StageContent({ stage, refs, styles, layerStyles, isStatic = false }) {
       <motion.aside
         className={`card hw-info${stage >= 6 ? ' is-on' : ''}`}
         style={isStatic ? undefined : { opacity: s.infoOpacity, x: s.infoX }}
-        data-sv="PROJECT_INSTANCE"
+        data-sv={homeLab.instance}
+        aria-hidden={stage < 6}
       >
         <div className="hw-info-head mono">
-          <span>FEATURED // {featured.instance}</span>
+          <span>FEATURED // {homeLab.instance}</span>
           <span className="hw-info-status"><i /> RUNNING</span>
         </div>
-        <h3>{featured.title}</h3>
-        <p>Continue to the case study for the lab architecture, implementation, challenges, and lessons learned.</p>
+        <h3>{homeLab.title}</h3>
         <div className="hw-info-links">
-          <a href={`#/projects/${featured.id}`} className="u-link" data-cursor="view">
-            View case study
+          <a href="#/projects/homelab?section=architecture" tabIndex={stage < 6 ? -1 : undefined} className="u-link" data-cursor="view">
+            View lab architecture
           </a>
-          {featured.links?.[0] && (
-            <a href={featured.links[0].href} target="_blank" rel="noreferrer" className="u-link" data-cursor="view">
-              Portfolio repository
-            </a>
-          )}
         </div>
       </motion.aside>
     </div>

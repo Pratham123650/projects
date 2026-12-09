@@ -1,45 +1,38 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 
 export default function EvidenceGallery({ items, projectTitle }) {
   const [active, setActive] = useState(null)
-  const reduce = useReducedMotion()
-  const publishedItems = items.filter((item) => item.src)
+  const dialogRef = useRef(null)
 
   useEffect(() => {
-    if (!active) return undefined
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setActive(null)
-    }
-    document.addEventListener('keydown', onKeyDown)
+    const dialog = dialogRef.current
+    if (!active || !dialog) return undefined
+    dialog.showModal()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', onKeyDown)
+      if (dialog.open) dialog.close()
       document.body.style.overflow = previousOverflow
     }
   }, [active])
 
-  if (!publishedItems.length) return null
-
   return (
     <>
       <div className="evidence-grid">
-        {publishedItems.map((item) => (
+        {items.map((item) => (
           <article className="evidence-card" key={item.id}>
             <button
               type="button"
               className="evidence-preview"
               onClick={() => setActive(item)}
-              aria-label={`Open evidence item: ${item.title}`}
+              aria-label={'Enlarge ' + item.caption}
               data-cursor="view"
             >
               <img
                 src={item.src}
-                alt={item.alt || `${item.title} for ${projectTitle}`}
+                alt={item.alt || item.caption}
                 loading="lazy"
-                width="1280"
-                height="720"
+                decoding="async"
               />
               <span className="evidence-expand mono">OPEN FULL SCREEN</span>
             </button>
@@ -52,42 +45,32 @@ export default function EvidenceGallery({ items, projectTitle }) {
         ))}
       </div>
 
-      <AnimatePresence>
+      <dialog
+        ref={dialogRef}
+        className="lightbox"
+        aria-label={active ? active.caption + ' — ' + projectTitle : 'Project evidence'}
+        onClose={() => setActive(null)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+      >
         {active && (
-          <motion.div
-            className="lightbox"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`${active.title} evidence viewer`}
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduce ? undefined : { opacity: 0 }}
-            onMouseDown={(event) => {
-              if (event.target === event.currentTarget) setActive(null)
-            }}
-          >
-            <motion.div
-              className="lightbox-panel"
-              initial={reduce ? false : { opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduce ? undefined : { opacity: 0, y: 10, scale: 0.99 }}
-            >
-              <div className="lightbox-bar mono">
-                <span>{active.title}</span>
-                <button type="button" onClick={() => setActive(null)} autoFocus aria-label="Close evidence viewer">CLOSE ×</button>
-              </div>
-              <div className="lightbox-media">
-                <img src={active.src} alt={active.alt || `${active.title} for ${projectTitle}`} />
-              </div>
-              <div className="lightbox-caption">
-                <span className="tag">{active.technology}</span>
-                <strong>{active.caption}</strong>
-                <p>{active.description}</p>
-              </div>
-            </motion.div>
-          </motion.div>
+          <div className="lightbox-panel">
+            <div className="lightbox-bar mono">
+              <span>{active.caption}</span>
+              <button type="button" onClick={() => dialogRef.current.close()} aria-label="Close evidence viewer">Close ×</button>
+            </div>
+            <div className="lightbox-media">
+              <img src={active.src} alt={active.alt || active.caption} />
+            </div>
+            <div className="lightbox-caption">
+              <span className="tag">{active.technology}</span>
+              <p>{active.description}</p>
+              <a className="u-link" href={active.src} target="_blank" rel="noreferrer">Open original-size image</a>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </dialog>
     </>
   )
 }

@@ -77,8 +77,9 @@ function PortfolioRouter() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const match = hash.match(/^#\/projects\/([^?]+)(?:\?section=([^&]+))?/)
-  const project = match ? PROJECTS.find((item) => item.id === decodeURIComponent(match[1])) : null
+  const [route, query] = hash.split('?')
+  const project = PROJECTS.find((item) => route === '#/projects/' + item.id)
+  const section = new URLSearchParams(query).get('section')
 
   useEffect(() => {
     if (project) return
@@ -88,10 +89,21 @@ function PortfolioRouter() {
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
     document.querySelector('meta[property="og:title"]')?.setAttribute('content', title)
     document.querySelector('meta[property="og:description"]')?.setAttribute('content', description)
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', title)
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', description)
+    const landingId = window.location.hash.slice(1)
+    if (!landingId) return
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(landingId)
+      target?.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (landingId === 'projects') target?.focus({ preventScroll: true })
+    })
+    return () => window.cancelAnimationFrame(frame)
   }, [project])
 
   if (project) {
-    return <CaseStudy project={project} section={match?.[2] ? decodeURIComponent(match[2]) : null} />
+    return <CaseStudy key={project.id} project={project} section={section} />
   }
 
   return <Site />

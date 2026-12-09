@@ -10,7 +10,7 @@
   align-items: start;
 }
 
-#homelab { padding-block: clamp(4rem, 7vh, 6rem); }
+#homelab { padding-block: clamp(3rem, 6vh, 5rem); }
 
 .rack-stage { perspective: 1400px; }
 
@@ -135,7 +135,7 @@
 .rack-idle-sub { text-transform: none; letter-spacing: 0.04em; font-size: 0.68rem; }
 
 /* Hardware deconstruction → virtualization ----------------------------------- */
-.hw-wrap { height: 360vh; padding: 0; }
+.hw-wrap { height: 315vh; padding: 0; }
 .hw-wrap.is-static { height: auto; }
 
 .hw-stage {
@@ -354,7 +354,6 @@
   animation: dot-pulse 2.4s ease-in-out infinite;
 }
 .hw-info h3 { font-size: 1.25rem; margin: 0.8rem 0 0.5rem; }
-.hw-info > p { color: var(--muted); font-size: 0.88rem; }
 .hw-info-links { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 1rem; }
 
 /* Responsive ------------------------------------------------------------------ */
@@ -372,8 +371,11 @@
     position: absolute; left: 1rem; right: 1rem; bottom: 1rem;
     max-height: 42vh; overflow-y: auto;
   }
+  .hw-wrap.is-static .hw-frame { display: grid; height: auto; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .hw-wrap.is-static .hw-captions { position: relative; inset: auto; }
+  .hw-wrap.is-static .hw-scene { position: relative; inset: auto; }
   .hw-wrap.is-static .hw-info { position: static; max-height: none; }
-  .hw-wrap { height: 330vh; }
+  .hw-wrap { height: 285vh; }
 }
 
 @media (max-width: 900px) {

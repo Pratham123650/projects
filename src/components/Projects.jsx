@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { forwardRef, useCallback, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Reveal from './Reveal.jsx'
 import { PROJECTS } from '../data/content.js'
@@ -9,7 +9,7 @@ import { PROJECTS } from '../data/content.js'
  * category filters appear only when the project collection needs them.
  */
 
-const PROJECT_CATEGORIES = [...new Set(PROJECTS.map((project) => project.category))]
+const PROJECT_CATEGORIES = [...new Set(PROJECTS.flatMap((project) => project.categories))]
 const PROJECT_FILTERS = ['All', ...PROJECT_CATEGORIES]
 
 const ExternalIcon = () => (
@@ -18,7 +18,7 @@ const ExternalIcon = () => (
   </svg>
 )
 
-function Instance({ p }) {
+const Instance = forwardRef(function Instance({ p }, ref) {
   const reduce = useReducedMotion()
 
   /* Depth layers: children translate at different rates via CSS vars. */
@@ -36,10 +36,11 @@ function Instance({ p }) {
 
   return (
     <motion.article
-      layout
+      ref={ref}
+      layout={!reduce}
       className={`proj${p.featured ? ' is-featured' : ''}`}
       data-cursor="view"
-      data-sv="PROJECT_INSTANCE"
+      data-sv={p.instance}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       initial={reduce ? false : { opacity: 0, scale: 0.97 }}
@@ -49,13 +50,14 @@ function Instance({ p }) {
     >
       <div className="proj-head mono">
         <span className="proj-id">{p.instance}</span>
-        <span className="proj-cat">{p.category.toUpperCase()}</span>
-        <span className="proj-status"><i /> RUNNING</span>
+        <span className="proj-cat">{p.categories.join(' / ')}</span>
+        <span className="proj-status"><i /> {p.status}</span>
       </div>
 
       <div className="proj-body">
         {p.featured && <span className="proj-flag mono">★ FEATURED INSTANCE</span>}
         <h3 className="proj-title">{p.title}</h3>
+        {p.type && <p className="proj-type">{p.type}</p>}
         <p className="proj-desc">{p.desc}</p>
 
         <div className="proj-tags">
@@ -71,16 +73,16 @@ function Instance({ p }) {
           >
             View case study <span className="arrow">→</span>
           </a>
-          {p.id === 'homelab' && (
+          {p.diagram && (
             <a
-              href="#/projects/homelab?section=architecture"
+              href={'#/projects/' + p.id + '?section=architecture'}
               className="u-link"
               data-cursor="open"
             >
-              View architecture
+              {p.diagram.heading === 'Workflow' ? 'View workflow' : 'View architecture'}
             </a>
           )}
-          {p.links.map((l) => (
+          {p.links?.map((l) => (
             <a
               key={l.label}
               href={l.href}
@@ -104,34 +106,35 @@ function Instance({ p }) {
       </svg>
     </motion.article>
   )
-}
+})
 
 export default function Projects() {
+  const reduce = useReducedMotion()
   const [filter, setFilter] = useState('All')
   const showFilters = PROJECT_CATEGORIES.length > 1
-  const visible = PROJECTS.filter((p) => filter === 'All' || p.category === filter)
+  const visible = PROJECTS.filter((p) => filter === 'All' || p.categories.includes(filter))
 
   return (
-    <section id="projects" data-module="MODULE_06 · PROJECT_INSTANCES">
+    <section id="projects" tabIndex={-1} data-module={'MODULE_06 · ' + PROJECTS.length + ' PROJECT INSTANCES'}>
       <div className="container">
         <div className="section-head">
           <Reveal>
             <span className="section-eyebrow mono">Virtual infrastructure</span>
             <h2 className="section-title">Project <em>instances</em></h2>
             <p className="section-sub">
-              Technical work with documented implementation, architecture, challenges,
-              and lessons learned.
+              University projects and a personal Proxmox lab, with technical case studies.
             </p>
           </Reveal>
 
           {showFilters && (
             <Reveal delay={0.08}>
-              <div className="proj-filters" role="tablist" aria-label="Filter projects">
+              <div className="proj-filters" role="group" aria-label="Filter projects">
                 {PROJECT_FILTERS.map((f) => (
                   <button
                     key={f}
-                    role="tab"
-                    aria-selected={filter === f}
+                    type="button"
+                    aria-pressed={filter === f}
+                    aria-controls="project-grid"
                     className={`proj-filter mono${filter === f ? ' is-on' : ''}`}
                     onClick={() => setFilter(f)}
                   >
@@ -143,7 +146,7 @@ export default function Projects() {
           )}
         </div>
 
-        <motion.div layout className="proj-grid">
+        <motion.div id="project-grid" layout={!reduce} className="proj-grid">
           <AnimatePresence mode="popLayout">
             {visible.map((p) => <Instance key={p.id} p={p} />)}
           </AnimatePresence>
