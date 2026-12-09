@@ -12,7 +12,7 @@ const ExternalIcon = () => (
 
 function updateMeta(project) {
   const title = `${project.title} Case Study — ${PROFILE.name}`
-  const description = `${project.overview} Read the implementation, architecture, challenges, lessons, and technical evidence.`
+  const description = `${project.overview} Read the implementation, architecture, challenges, and lessons learned.`
   document.title = title
 
   const pairs = [
@@ -44,7 +44,7 @@ function TechnicalList({ items }) {
   return (
     <ul className="case-list">
       {items.map((item) => (
-        <li className={/pending/i.test(item) ? 'is-pending' : undefined} key={item}>
+        <li key={item}>
           <span className="mono case-caret">▸</span>
           <span>{item}</span>
         </li>
@@ -53,20 +53,9 @@ function TechnicalList({ items }) {
   )
 }
 
-function ArchitecturePlaceholder({ project }) {
-  return (
-    <div className="case-placeholder card">
-      <span className="mono">ARCHITECTURE_RECORD // PENDING</span>
-      <h3>{project.title}</h3>
-      <p>
-        Add a verified component map or workflow here. Label only systems that were
-        actually used, and remove hostnames, addresses, credentials, and internal identifiers.
-      </p>
-    </div>
-  )
-}
-
 export default function CaseStudy({ project, section }) {
+  const evidenceItems = (project.evidence || []).filter((item) => item.src)
+
   useEffect(() => {
     updateMeta(project)
     window.scrollTo(0, 0)
@@ -114,8 +103,7 @@ export default function CaseStudy({ project, section }) {
               <aside className="case-summary card" aria-label="Case study summary">
                 <div><span className="mono">INSTANCE</span><strong>{project.instance}</strong></div>
                 <div><span className="mono">CATEGORY</span><strong>{project.category}</strong></div>
-                <div><span className="mono">EVIDENCE</span><strong>{project.evidence.length} slots ready</strong></div>
-                <div><span className="mono">STATUS</span><strong>Ongoing documentation</strong></div>
+                <div><span className="mono">STATUS</span><strong>{project.status || 'Documented'}</strong></div>
               </aside>
             </div>
           </div>
@@ -127,12 +115,12 @@ export default function CaseStudy({ project, section }) {
             <a href={`#/projects/${project.id}?section=overview`}>Overview</a>
             <a href={`#/projects/${project.id}?section=goal`}>Problem / Goal</a>
             <a href={`#/projects/${project.id}?section=technologies`}>Technologies Used</a>
-            <a href={`#/projects/${project.id}?section=architecture`}>Architecture</a>
+            {project.id === 'homelab' && <a href={`#/projects/${project.id}?section=architecture`}>Architecture</a>}
             <a href={`#/projects/${project.id}?section=implementation`}>Implementation</a>
             <a href={`#/projects/${project.id}?section=challenges`}>Challenges</a>
             <a href={`#/projects/${project.id}?section=troubleshooting`}>Troubleshooting / Solutions</a>
             <a href={`#/projects/${project.id}?section=lessons`}>What I Learned</a>
-            <a href={`#/projects/${project.id}?section=evidence`}>Screenshots / Evidence</a>
+            {evidenceItems.length > 0 && <a href={`#/projects/${project.id}?section=evidence`}>Screenshots / Evidence</a>}
           </aside>
 
           <div className="case-document">
@@ -150,9 +138,11 @@ export default function CaseStudy({ project, section }) {
               </div>
             </CaseSection>
 
-            <CaseSection id="architecture" label="04 // TOPOLOGY" title="Architecture">
-              {project.id === 'homelab' ? <ArchitectureDiagram /> : <ArchitecturePlaceholder project={project} />}
-            </CaseSection>
+            {project.id === 'homelab' && (
+              <CaseSection id="architecture" label="04 // TOPOLOGY" title="Architecture">
+                <ArchitectureDiagram />
+              </CaseSection>
+            )}
 
             <CaseSection id="implementation" label="05 // BUILD_LOG" title="Implementation">
               <TechnicalList items={project.implementation} />
@@ -170,13 +160,11 @@ export default function CaseStudy({ project, section }) {
               <TechnicalList items={project.lessons} />
             </CaseSection>
 
-            <CaseSection id="evidence" label="09 // ATTACHMENTS" title="Screenshots / Evidence">
-              <p className="case-evidence-note">
-                Evidence slots are ready for sanitized screenshots. Each item includes the exact
-                context to document before it is published.
-              </p>
-              <EvidenceGallery items={project.evidence} projectTitle={project.title} />
-            </CaseSection>
+            {evidenceItems.length > 0 && (
+              <CaseSection id="evidence" label="09 // ATTACHMENTS" title="Screenshots / Evidence">
+                <EvidenceGallery items={evidenceItems} projectTitle={project.title} />
+              </CaseSection>
+            )}
 
             <div className="case-end card">
               <span className="mono">END_OF_RECORD</span>

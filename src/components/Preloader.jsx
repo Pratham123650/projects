@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useReducedMotion } from 'framer-motion'
 import { BOOT_LINES, PROFILE } from '../data/content.js'
 
 /*
@@ -14,15 +13,15 @@ const NODES = [
   [20, 62], [150, 62], [210, 26], [330, 26], [396, 96], [508, 96], [580, 62],
 ]
 /* Node activation times, matched to constant packet speed along the path. */
-const TRAVEL = 2.0
-const DELAYS = [0, 0.35, 0.55, 0.88, 1.15, 1.5, 1.85]
+const TRAVEL = 0.85
+const DELAYS = [0, 0.16, 0.27, 0.4, 0.55, 0.7, 0.82]
 
 export default function Preloader({ onDone }) {
-  const reduce = useReducedMotion()
-  const [skipped] = useState(() => {
-    try { return sessionStorage.getItem('pp-booted') === '1' } catch { return false }
+  const [skipBoot] = useState(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    try { return reduce || sessionStorage.getItem('pp-booted') === '1' } catch { return reduce }
   })
-  const [visible, setVisible] = useState(!skipped)
+  const [visible, setVisible] = useState(!skipBoot)
   const [lines, setLines] = useState(0)
   const [connected, setConnected] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -34,25 +33,25 @@ export default function Preloader({ onDone }) {
     try { sessionStorage.setItem('pp-booted', '1') } catch { /* private mode */ }
     setLeaving(true)
     onDone()
-    setTimeout(() => setVisible(false), 700)
+    setTimeout(() => setVisible(false), 350)
   }
 
   useEffect(() => {
-    if (skipped) { doneRef.current = true; onDone(); return undefined }
-
-    if (reduce) {
-      setLines(BOOT_LINES.length)
-      setConnected(true)
-      const t = setTimeout(finish, 900)
-      return () => clearTimeout(t)
+    if (skipBoot) {
+      if (!doneRef.current) {
+        doneRef.current = true
+        try { sessionStorage.setItem('pp-booted', '1') } catch { /* private mode */ }
+        onDone()
+      }
+      return undefined
     }
 
     const timers = []
     BOOT_LINES.forEach((_, i) => {
-      timers.push(setTimeout(() => setLines(i + 1), 200 + i * 320))
+      timers.push(setTimeout(() => setLines(i + 1), 100 + i * 130))
     })
-    timers.push(setTimeout(() => setConnected(true), 2150))
-    timers.push(setTimeout(finish, 2850))
+    timers.push(setTimeout(() => setConnected(true), 900))
+    timers.push(setTimeout(finish, 1150))
     return () => timers.forEach(clearTimeout)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -83,9 +82,7 @@ export default function Preloader({ onDone }) {
           ))}
           {/* Destination node pulse — this pulse hands off into the hero. */}
           {connected && <circle className="boot-pulse" cx="580" cy="62" r="6" />}
-          {!reduce && (
-            <circle className="boot-packet" r="4" style={{ '--travel': `${TRAVEL}s`, offsetPath: `path('${PATH}')` }} />
-          )}
+          <circle className="boot-packet" r="4" style={{ '--travel': `${TRAVEL}s`, offsetPath: `path('${PATH}')` }} />
         </svg>
 
         <div className={`boot-connected mono${connected ? ' is-on' : ''}`}>

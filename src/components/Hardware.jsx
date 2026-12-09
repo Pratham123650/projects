@@ -219,20 +219,17 @@ function StageContent({ stage, refs, styles, layerStyles, isStatic = false }) {
           <span className="hw-info-status"><i /> RUNNING</span>
         </div>
         <h3>{featured.title}</h3>
-        <p>{featured.desc}</p>
-        <dl className="hw-info-rows">
-          <div><dt className="mono">MAIN CHALLENGE</dt><dd>{featured.challenge}</dd></div>
-          <div><dt className="mono">WHAT I LEARNED</dt><dd>{featured.learned}</dd></div>
-        </dl>
-        <div className="hw-info-tags">
-          {featured.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
+        <p>Continue to the case study for the lab architecture, implementation, challenges, and lessons learned.</p>
+        <div className="hw-info-links">
+          <a href={`#/projects/${featured.id}`} className="u-link" data-cursor="view">
+            View case study
+          </a>
+          {featured.links?.[0] && (
+            <a href={featured.links[0].href} target="_blank" rel="noreferrer" className="u-link" data-cursor="view">
+              Portfolio repository
+            </a>
+          )}
         </div>
-        <a href="https://github.com/Pratham123650" target="_blank" rel="noreferrer" className="u-link" data-cursor="view">
-          View GitHub
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 5h5v5M19 5l-8 8M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3" />
-          </svg>
-        </a>
       </motion.aside>
     </div>
   )

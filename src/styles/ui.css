@@ -8,7 +8,7 @@
   position: fixed; inset: 0; z-index: 400;
   background: var(--bg);
   display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
 }
 .boot-out { opacity: 0; transform: scale(1.05); pointer-events: none; }
 
@@ -29,7 +29,7 @@
 .boot-path-lit {
   stroke: var(--accent); stroke-width: 1.4; fill: none;
   stroke-dasharray: 640; stroke-dashoffset: 640;
-  animation: boot-draw 2s linear 0.15s forwards;
+  animation: boot-draw 0.85s linear 0.08s forwards;
   filter: drop-shadow(0 0 4px rgba(76, 194, 255, 0.7));
 }
 @keyframes boot-draw { to { stroke-dashoffset: 0; } }
@@ -45,7 +45,7 @@
   fill: var(--packet-color);
   filter: drop-shadow(0 0 5px rgba(76, 194, 255, 0.9));
   offset-distance: 0%;
-  animation: boot-travel var(--travel, 2s) linear 0.15s forwards;
+  animation: boot-travel var(--travel, 0.85s) linear 0.08s forwards;
 }
 @keyframes boot-travel { to { offset-distance: 100%; } }
 

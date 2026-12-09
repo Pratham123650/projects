@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 export default function EvidenceGallery({ items, projectTitle }) {
   const [active, setActive] = useState(null)
   const reduce = useReducedMotion()
+  const publishedItems = items.filter((item) => item.src)
 
   useEffect(() => {
     if (!active) return undefined
@@ -19,10 +20,12 @@ export default function EvidenceGallery({ items, projectTitle }) {
     }
   }, [active])
 
+  if (!publishedItems.length) return null
+
   return (
     <>
       <div className="evidence-grid">
-        {items.map((item, index) => (
+        {publishedItems.map((item) => (
           <article className="evidence-card" key={item.id}>
             <button
               type="button"
@@ -31,21 +34,13 @@ export default function EvidenceGallery({ items, projectTitle }) {
               aria-label={`Open evidence item: ${item.title}`}
               data-cursor="view"
             >
-              {item.src ? (
-                <img
-                  src={item.src}
-                  alt={item.alt || `${item.title} for ${projectTitle}`}
-                  loading="lazy"
-                  width="1280"
-                  height="720"
-                />
-              ) : (
-                <span className="evidence-placeholder" aria-hidden="true">
-                  <span className="mono">EVIDENCE_SLOT_{String(index + 1).padStart(2, '0')}</span>
-                  <strong>{item.title}</strong>
-                  <span>Sanitized screenshot pending</span>
-                </span>
-              )}
+              <img
+                src={item.src}
+                alt={item.alt || `${item.title} for ${projectTitle}`}
+                loading="lazy"
+                width="1280"
+                height="720"
+              />
               <span className="evidence-expand mono">OPEN FULL SCREEN</span>
             </button>
             <div className="evidence-copy">
@@ -82,15 +77,7 @@ export default function EvidenceGallery({ items, projectTitle }) {
                 <button type="button" onClick={() => setActive(null)} autoFocus aria-label="Close evidence viewer">CLOSE ×</button>
               </div>
               <div className="lightbox-media">
-                {active.src ? (
-                  <img src={active.src} alt={active.alt || `${active.title} for ${projectTitle}`} />
-                ) : (
-                  <div className="evidence-placeholder evidence-placeholder-large">
-                    <span className="mono">SCREENSHOT PENDING</span>
-                    <strong>{active.title}</strong>
-                    <span>Add a sanitized image through the project data.</span>
-                  </div>
-                )}
+                <img src={active.src} alt={active.alt || `${active.title} for ${projectTitle}`} />
               </div>
               <div className="lightbox-caption">
                 <span className="tag">{active.technology}</span>

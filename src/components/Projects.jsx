@@ -1,13 +1,16 @@
 import { useCallback, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Reveal from './Reveal.jsx'
-import { PROJECTS, PROJECT_FILTERS } from '../data/content.js'
+import { PROJECTS } from '../data/content.js'
 
 /*
  * Projects as virtual infrastructure — each one is a running instance,
  * not a card in a grid. Layered depth on hover (subtle, per-layer offsets),
- * real filters, and a featured instance tied to the virtualization sequence.
+ * category filters appear only when the project collection needs them.
  */
+
+const PROJECT_CATEGORIES = [...new Set(PROJECTS.map((project) => project.category))]
+const PROJECT_FILTERS = ['All', ...PROJECT_CATEGORIES]
 
 const ExternalIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -54,11 +57,6 @@ function Instance({ p }) {
         {p.featured && <span className="proj-flag mono">★ FEATURED INSTANCE</span>}
         <h3 className="proj-title">{p.title}</h3>
         <p className="proj-desc">{p.desc}</p>
-
-        <dl className="proj-rows">
-          <div><dt className="mono">MAIN CHALLENGE</dt><dd>{p.challenge}</dd></div>
-          <div><dt className="mono">WHAT I LEARNED</dt><dd>{p.learned}</dd></div>
-        </dl>
 
         <div className="proj-tags">
           {p.tags.map((t) => <span className="tag" key={t}>{t}</span>)}
@@ -110,6 +108,7 @@ function Instance({ p }) {
 
 export default function Projects() {
   const [filter, setFilter] = useState('All')
+  const showFilters = PROJECT_CATEGORIES.length > 1
   const visible = PROJECTS.filter((p) => filter === 'All' || p.category === filter)
 
   return (
@@ -120,26 +119,28 @@ export default function Projects() {
             <span className="section-eyebrow mono">Virtual infrastructure</span>
             <h2 className="section-title">Project <em>instances</em></h2>
             <p className="section-sub">
-              Technical work with implementation notes, challenges, architecture,
-              and clear places to add verified evidence.
+              Technical work with documented implementation, architecture, challenges,
+              and lessons learned.
             </p>
           </Reveal>
 
-          <Reveal delay={0.08}>
-            <div className="proj-filters" role="tablist" aria-label="Filter projects">
-              {PROJECT_FILTERS.map((f) => (
-                <button
-                  key={f}
-                  role="tab"
-                  aria-selected={filter === f}
-                  className={`proj-filter mono${filter === f ? ' is-on' : ''}`}
-                  onClick={() => setFilter(f)}
-                >
-                  {f.toUpperCase()}
-                </button>
-              ))}
-            </div>
-          </Reveal>
+          {showFilters && (
+            <Reveal delay={0.08}>
+              <div className="proj-filters" role="tablist" aria-label="Filter projects">
+                {PROJECT_FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    role="tab"
+                    aria-selected={filter === f}
+                    className={`proj-filter mono${filter === f ? ' is-on' : ''}`}
+                    onClick={() => setFilter(f)}
+                  >
+                    {f.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
+          )}
         </div>
 
         <motion.div layout className="proj-grid">

@@ -1,14 +1,7 @@
-import { useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Reveal from './Reveal.jsx'
-import Magnetic from './Magnetic.jsx'
-import { PROFILE, FORM_ENDPOINT } from '../data/content.js'
+import { PROFILE } from '../data/content.js'
 
-/*
- * Contact — establishing the final connection.
- * If FORM_ENDPOINT (Formspree) is configured the form posts there;
- * otherwise it falls back to mailto so the button always works.
- */
+/* Contact — direct, dependable ways to establish the final connection. */
 
 const CHANNELS = [
   {
@@ -47,40 +40,8 @@ const CHANNELS = [
 ]
 
 export default function Contact() {
-  const [state, setState] = useState('idle') // idle | sending | sent | error
-  const reduce = useReducedMotion()
-
-  const onSubmit = async (e) => {
-    e.preventDefault()
-    const data = new FormData(e.currentTarget)
-
-    if (FORM_ENDPOINT) {
-      setState('sending')
-      try {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: 'POST',
-          body: data,
-          headers: { Accept: 'application/json' },
-        })
-        setState(res.ok ? 'sent' : 'error')
-      } catch {
-        setState('error')
-      }
-      return
-    }
-
-    /* mailto fallback — always works, no backend required. */
-    const name = data.get('name') || ''
-    const from = data.get('email') || ''
-    const message = data.get('message') || ''
-    const subject = encodeURIComponent(`Portfolio message from ${name}`)
-    const body = encodeURIComponent(`${message}\n\n— ${name}${from ? ` (${from})` : ''}`)
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`
-    setState('sent')
-  }
-
   return (
-    <section id="contact" data-module="MODULE_08 · CONNECTION">
+    <section id="contact" data-module="MODULE_09 · CONNECTION">
       <div className="container">
         <Reveal>
           <div className="card contact-panel" data-sv="CONNECTION_NODE">
@@ -93,75 +54,30 @@ export default function Contact() {
               </p>
 
               <div className="contact-channels">
-                {CHANNELS.map((c) => (
+                {CHANNELS.map((channel) => (
                   <a
-                    key={c.label}
-                    href={c.href}
+                    key={channel.label}
+                    href={channel.href}
                     className="contact-channel"
                     data-cursor="open"
-                    target={c.href.startsWith('http') ? '_blank' : undefined}
-                    rel={c.href.startsWith('http') ? 'noreferrer' : undefined}
+                    target={channel.href.startsWith('http') ? '_blank' : undefined}
+                    rel={channel.href.startsWith('http') ? 'noreferrer' : undefined}
                   >
-                    <span className="ch-icon">{c.icon}</span>
+                    <span className="ch-icon">{channel.icon}</span>
                     <span>
-                      <strong>{c.label}</strong>
-                      <span>{c.value}</span>
+                      <strong>{channel.label}</strong>
+                      <span>{channel.value}</span>
                     </span>
                   </a>
                 ))}
               </div>
 
-              {/* Final route: the packet reaches its destination. */}
               <svg className="contact-route" viewBox="0 0 220 40" aria-hidden="true">
                 <path className="cr-path" d="M 6 20 H 150" />
                 <circle className="cr-node" cx="160" cy="20" r="5" />
                 <circle className="cr-node-halo" cx="160" cy="20" r="11" />
-                {state === 'sent' && !reduce && <circle className="cr-packet" r="4" cy="20" />}
               </svg>
             </div>
-
-            <form className="contact-form" onSubmit={onSubmit}>
-              <div className="field">
-                <label className="mono" htmlFor="cf-name">NAME</label>
-                <input id="cf-name" name="name" autoComplete="name" required data-cursor="text" />
-              </div>
-              <div className="field">
-                <label className="mono" htmlFor="cf-email">EMAIL</label>
-                <input id="cf-email" name="email" type="email" autoComplete="email" required data-cursor="text" />
-              </div>
-              <div className="field">
-                <label className="mono" htmlFor="cf-msg">MESSAGE</label>
-                <textarea id="cf-msg" name="message" required data-cursor="text" />
-              </div>
-
-              <AnimatePresence mode="wait">
-                {state === 'sent' ? (
-                  <motion.p
-                    key="ok"
-                    className="form-success mono"
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    role="status"
-                  >
-                    <i /> TRANSMISSION RECEIVED
-                    {!FORM_ENDPOINT && <span className="fs-sub">Opening your mail app — thanks for reaching out.</span>}
-                  </motion.p>
-                ) : (
-                  <motion.div key="btn" exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-                    <Magnetic className="btn btn-primary form-submit" type="submit" data-cursor="open" disabled={state === 'sending'}>
-                      {state === 'sending' ? 'Routing…' : 'Send transmission'} <span className="arrow">→</span>
-                    </Magnetic>
-                    {state === 'error' && (
-                      <p className="form-error" role="alert">
-                        Transmission failed — email me directly at{' '}
-                        <a className="u-link" href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
-                      </p>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </form>
           </div>
         </Reveal>
       </div>

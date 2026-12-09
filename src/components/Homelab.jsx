@@ -46,8 +46,7 @@ export default function Homelab() {
             <span className="section-eyebrow mono">Physical infrastructure</span>
             <h2 className="section-title">The <em>homelab</em></h2>
             <p className="section-sub">
-              A Proxmox VE environment for Ubuntu Linux and Windows Server virtual
-              machines. Select a unit to inspect its role in the lab.
+              Select a unit for a concise view of the Proxmox VE lab stack.
             </p>
           </Reveal>
         </div>
@@ -120,9 +119,7 @@ export default function Homelab() {
                     <span className="rp-status"><i /> CONNECTED</span>
                   </div>
                   <dl className="rp-rows">
-                    <div><dt className="mono">WHAT IT DOES</dt><dd>{sel.what}</dd></div>
-                    <div><dt className="mono">WHY I BUILT IT</dt><dd>{sel.why}</dd></div>
-                    <div><dt className="mono">WHAT I LEARNED</dt><dd>{sel.learned}</dd></div>
+                    <div><dt className="mono">ROLE IN THE LAB</dt><dd>{sel.what}</dd></div>
                   </dl>
                   <div className="rp-tags">
                     {sel.tech.map((t) => <span className="tag" key={t}>{t}</span>)}
@@ -140,7 +137,7 @@ export default function Homelab() {
                   exit={reduce ? undefined : { opacity: 0 }}
                 >
                   <p>▸ NO DEVICE SELECTED</p>
-                  <p className="rack-idle-sub">Connect to a unit to inspect the system running on it.</p>
+                  <p className="rack-idle-sub">Connect to a unit to inspect its role.</p>
                 </motion.div>
               )}
             </AnimatePresence>

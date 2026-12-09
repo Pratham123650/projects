@@ -30,15 +30,15 @@ steps are complete, so the public site never points to a missing file.
 
 ## Adding project evidence
 
-Project case studies, technology relationships, screenshot slots, education,
+Project case studies, technology relationships, published evidence, education,
 current work, and certifications are managed in `src/data/content.js`.
 
 For a real screenshot:
 
 1. Save a sanitized, optimized image under `public/evidence/`.
-2. Add its public path (for example, `/evidence/proxmox-overview.webp`) as the
-   evidence item's `src` value.
-3. Add specific alt text. Keep captions focused on what the screenshot proves.
+2. Add an item to the project's `evidence` array with `id`, `src`, `alt`,
+   `title`, `caption`, `description`, and `technology` values.
+3. Use specific alt text and keep captions focused on what the screenshot proves.
 
 Never publish hostnames, IP addresses, domains, usernames, client information,
 credentials, keys, or identifiable dashboard data. The Certifications section

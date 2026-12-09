@@ -25,14 +25,10 @@ export const PROFILE = {
   intro:
     'Detail-oriented Information Technology student with hands-on experience in systems administration, networking, Windows Server, Linux, and virtualization.',
   about1:
-    "I'm an Information Technology student at Wayne State University with a minor in Business Administration. I built and manage a Proxmox VE home lab with Ubuntu Linux and Windows Server virtual machines, including Active Directory Domain Services, DNS, DHCP, and user account policies.",
+    "I'm an Information Technology student at Wayne State University with a minor in Business Administration. My coursework and hands-on projects focus on systems administration, networking, and virtualization.",
   about2:
     'As an IT Intern at Edward Rose & Sons, I provided first-level support and worked with Active Directory, Group Policy, Patch My PC, Microsoft Intune, and SCCM. I also manage daily operations at Subway and previously helped users restore account access through V2 Soft.',
 }
-
-/* Formspree endpoint — paste your form URL here (e.g. https://formspree.io/f/xxxxxxx).
-   While empty, the contact form falls back to mailto: so it always works. */
-export const FORM_ENDPOINT = ''
 
 export const NAV_LINKS = [
   { id: 'about', label: 'About' },
@@ -105,7 +101,6 @@ export const HOMELAB_DEVICES = [
     kind: 'Virtualization platform',
     leds: 6,
     what: 'The Proxmox VE environment hosts and manages the lab virtual machines.',
-    why: 'The home lab was built to simulate enterprise IT environments.',
     learned: 'Virtualization, system administration, server management, and technical troubleshooting.',
     tech: ['Proxmox', 'Virtualization'],
   },
@@ -116,7 +111,6 @@ export const HOMELAB_DEVICES = [
     kind: 'Ubuntu Linux / Windows Server',
     leds: 4,
     what: 'Multiple Ubuntu Linux and Windows Server virtual machines run inside the Proxmox VE lab.',
-    why: 'The virtual machines provide a hands-on environment for systems administration and server management.',
     learned: 'Linux, Windows Server, network configuration, and virtual machine management.',
     tech: ['Ubuntu Linux', 'Windows Server'],
   },
@@ -127,7 +121,6 @@ export const HOMELAB_DEVICES = [
     kind: 'Server administration',
     leds: 3,
     what: 'Windows Server virtual machines provide the environment for directory and network services.',
-    why: 'The lab applies Windows Server administration in a simulated enterprise environment.',
     learned: 'Windows Server administration, endpoint policies, and technical troubleshooting.',
     tech: ['Windows Server', 'Systems Administration'],
   },
@@ -138,7 +131,6 @@ export const HOMELAB_DEVICES = [
     kind: 'AD DS / user policies',
     leds: 3,
     what: 'Active Directory Domain Services and user account policies are configured in the Windows Server environment.',
-    why: 'Directory services support the lab\'s enterprise IT simulation.',
     learned: 'Active Directory Domain Services and user account policy configuration.',
     tech: ['Active Directory', 'AD DS', 'User Account Policies'],
   },
@@ -149,25 +141,21 @@ export const HOMELAB_DEVICES = [
     kind: 'Network services',
     leds: 2,
     what: 'DNS and DHCP are configured within the Windows Server lab environment.',
-    why: 'These services support the network configuration used by the home lab.',
     learned: 'DNS, DHCP, and network configuration in Windows Server.',
     tech: ['DNS', 'DHCP', 'Networking'],
   },
 ]
 
 /* ------------------------------ Projects ------------------------------ */
-export const PROJECT_FILTERS = ['All', 'Homelab']
-
 export const PROJECTS = [
   {
     id: 'homelab',
     instance: 'INSTANCE_01',
     category: 'Homelab',
     featured: true,
+    status: 'Active lab',
     title: 'Home Virtualization Lab (Proxmox)',
     desc: 'A Proxmox VE home lab that hosts and manages Ubuntu Linux and Windows Server virtual machines while simulating an enterprise IT environment.',
-    challenge: 'Building one environment for multiple virtual machines, server services, and network configuration.',
-    learned: 'Applied virtualization, system administration, server management, network configuration, Linux, Windows Server, and technical troubleshooting skills.',
     tags: ['Proxmox', 'Ubuntu Linux', 'Windows Server', 'Active Directory', 'DNS', 'DHCP'],
     technologies: [
       'Proxmox', 'Virtualization', 'Ubuntu Linux', 'Windows Server',
@@ -195,12 +183,9 @@ export const PROJECTS = [
       'Windows Server administration with AD DS, DNS, DHCP, and user account policies.',
       'Linux, network configuration, server management, and technical troubleshooting.',
     ],
-    evidence: [
-      { id: 'proxmox-dashboard', title: 'Proxmox VE environment', caption: 'Virtual machine host and management', description: 'Add a sanitized view of the Proxmox VE environment without exposing hostnames, addresses, storage details, or user information.', technology: 'Proxmox' },
-      { id: 'windows-server', title: 'Windows Server services', caption: 'AD DS and user account policies', description: 'Add a sanitized view of the Windows Server lab showing Active Directory Domain Services or user account policy configuration.', technology: 'Windows Server' },
-      { id: 'network-services', title: 'DNS and DHCP configuration', caption: 'Windows Server network services', description: 'Add a sanitized view demonstrating DNS or DHCP configuration without exposing addresses, domains, credentials, or identifiers.', technology: 'Networking' },
-    ],
-    links: [{ label: 'GitHub profile', href: 'https://github.com/Pratham123650' }],
+    /* Add published evidence as { id, src, alt, title, caption, description, technology }. */
+    evidence: [],
+    links: [{ label: 'Portfolio repository', href: 'https://github.com/Pratham123650/projects' }],
   },
 ]
 
@@ -283,7 +268,7 @@ export const EDUCATION = [
     gpa: PROFILE.gpa,
     period: PROFILE.educationPeriod,
     location: 'Detroit, MI',
-    coursework: 'Systems Administration; Human-Computer Interaction; Computer Network and Systems (in progress); IT Software Management (in progress); Principals of Cyber Security (in progress); Cisco Certified Network Associate (CCNA) - in progress',
+    coursework: 'Systems Administration; Human-Computer Interaction; Computer Network and Systems (in progress); IT Software Management (in progress); Principles of Cyber Security (in progress)',
   },
   {
     status: 'COMPLETED',
@@ -303,8 +288,13 @@ export const CURRENTLY_BUILDING = [
   },
   {
     title: 'Coursework in progress',
-    detail: 'Computer Network and Systems, IT Software Management, Principles of Cyber Security, and CCNA coursework.',
-    technologies: ['Networking', 'IT Software Management', 'Cyber Security', 'CCNA'],
+    detail: 'Computer Network and Systems, IT Software Management, and Principles of Cyber Security.',
+    technologies: ['Networking', 'IT Software Management', 'Cyber Security'],
+  },
+  {
+    title: 'Certification study',
+    detail: 'Studying toward the Cisco Certified Network Associate (CCNA) certification.',
+    technologies: ['CCNA'],
   },
 ]
 
